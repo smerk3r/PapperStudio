@@ -4,7 +4,6 @@ const { app, BrowserWindow, Menu, session, shell, dialog } = require('electron')
 
 const APP_ID = 'com.smerk3r.papperstudio';
 const APP_FILE = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
-const ICON_FILE = path.join(__dirname, '..', 'build', 'icon.ico');
 const DEV_SERVER_URL = process.env.PAPPER_DEV_SERVER_URL || '';
 
 let mainWindow;
@@ -46,7 +45,6 @@ function createMainWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#101116',
-    icon: ICON_FILE,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -75,7 +73,7 @@ function createMainWindow() {
     if (details.reason !== 'clean-exit') {
       dialog.showErrorBox(
         'Papper Studio closed unexpectedly',
-        'The application window stopped. Restart Papper Studio to continue.'
+        'The app window stopped. Restart Papper Studio to continue.'
       );
     }
   });

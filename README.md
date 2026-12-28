@@ -61,7 +61,6 @@ The Windows executables are written to `release/`.
 - `src/audio/wav-export.js` — offline sequencer WAV rendering.
 - `src/utils/download.js` — browser download helper.
 - `electron/main.cjs` — secure desktop main process and audio permission handling.
-- `build/icon.ico` — Windows application icon.
 - `tests/` — automated project-data and WAV tests.
 - `docs/` — architecture, roadmap and desktop-build notes.
 - `.github/workflows/` — continuous build and Windows release automation.

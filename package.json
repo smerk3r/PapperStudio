@@ -25,8 +25,7 @@
     "appId": "com.smerk3r.papperstudio",
     "productName": "Papper Studio",
     "directories": {
-      "output": "release",
-      "buildResources": "build"
+      "output": "release"
     },
     "files": [
       "dist/**/*",
@@ -36,7 +35,6 @@
     "asar": true,
     "npmRebuild": false,
     "win": {
-      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
