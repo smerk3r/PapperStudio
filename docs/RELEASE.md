@@ -1,8 +1,12 @@
 # Release process
 
-1. Merge the changes into `main`.
-2. Run the **Release Papper Studio** workflow from the Actions page, entering a version tag such as `v0.1.1`, or push that tag directly.
-3. The workflow installs dependencies, runs `npm test`, builds `dist/`, packages the web build as ZIP and TAR.GZ archives, and publishes a pre-release.
-4. Check the release page and confirm both archives are attached.
+## Papper Studio 0.1.1 — Early Access
 
-The attached archives contain the production web build. They are not Windows installers or standalone desktop executables.
+The first packaged web build is published through GitHub Actions. The release includes the production `dist/` folder in ZIP and TAR.GZ archives. These are web-build packages, not Windows installers or standalone desktop executables.
+
+## Future releases
+
+1. Merge changes into `main`.
+2. Push a version tag such as `v0.1.2`, or open **Actions → Release Papper Studio → Run workflow** and enter the tag.
+3. The workflow installs dependencies, runs `npm test`, builds `dist/`, packages the web build and publishes a pre-release.
+4. Check the release page and confirm both archives are attached.
