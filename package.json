@@ -12,7 +12,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "start": "npm run build && electron .",
-    "package:win": "electron-builder --win nsis portable --x64 --publish never",
+    "package:win": "electron-builder --win portable --x64 --publish never",
     "test": "node --test",
     "check": "npm test && npm run build"
   },
@@ -37,23 +37,10 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
-        {
           "target": "portable",
           "arch": ["x64"]
         }
       ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Papper Studio",
-      "deleteAppDataOnUninstall": false
     }
   }
 }

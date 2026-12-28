@@ -4,12 +4,7 @@
 
 ## Windows download
 
-The GitHub Release contains two Windows x64 executables:
-
-- **Papper Studio Setup** — interactive per-user installer with optional install location and Start Menu / desktop shortcuts.
-- **Papper Studio Portable** — a single executable that runs without installation.
-
-The first Windows build is unsigned. Windows SmartScreen may show a first-run warning for a new unsigned application.
+The GitHub Release includes a **Windows x64 Portable EXE**. Run it directly; no installation is needed. The first Windows build is unsigned, so Windows SmartScreen may show a first-run warning.
 
 ## Run in a browser
 
@@ -39,7 +34,7 @@ npm run build
 npm run package:win
 ```
 
-The Windows executables are written to `release/`.
+The Windows portable executable is written to `release/`.
 
 ## Current features
 
@@ -52,7 +47,7 @@ The Windows executables are written to `release/`.
 - Project save/load in browser storage, plus JSON import/export.
 - WAV export of the built-in 16-step sequencer pattern.
 - Electron desktop shell with isolated renderer and audio-only microphone permission.
-- GitHub Actions Windows packaging for NSIS installer and portable EXE.
+- GitHub Actions Windows packaging for a portable EXE.
 
 ## Project structure
 
@@ -67,7 +62,7 @@ The Windows executables are written to `release/`.
 
 ## Create a release
 
-Push a version tag such as `v0.1.2`, or open **Actions → Release Papper Studio → Run workflow** and enter the tag. The workflow runs tests, builds the renderer, packages both Windows executables, and publishes them with the browser archives.
+Push a version tag such as `v0.1.2`, or open **Actions → Release Papper Studio → Run workflow** and enter the tag. The workflow runs tests, builds the renderer, verifies the Windows EXE exists, and publishes it with the browser archives.
 
 ## Known limitations
 

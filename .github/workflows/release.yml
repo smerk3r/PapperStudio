@@ -7,7 +7,6 @@ on:
     paths:
       - "package.json"
       - "electron/**"
-      - "build/**"
       - "src/**"
       - "index.html"
       - "vite.config.js"
@@ -25,6 +24,7 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    timeout-minutes: 20
     env:
       RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.2' }}
     steps:
@@ -42,14 +42,24 @@ jobs:
         run: npm test
       - name: Build web app
         run: npm run build
-      - name: Package Windows applications
+      - name: Package portable Windows application
         run: npm run package:win
+      - name: Verify executable output
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem release -Filter *.exe -File
+          if (-not $exe) {
+            throw "Electron Builder did not produce a Windows EXE."
+          }
+          $exe | ForEach-Object {
+            Write-Host ("Found EXE: {0} ({1} bytes)" -f $_.Name, $_.Length)
+          }
       - name: Package web build
         shell: pwsh
         run: |
           Compress-Archive -Path dist\* -DestinationPath "PapperStudio-$env:RELEASE_TAG-web.zip" -Force
           tar -czf "PapperStudio-$env:RELEASE_TAG-web.tar.gz" -C dist .
-      - name: Upload Windows executables and web archives
+      - name: Upload Windows executable and web archives
         uses: actions/upload-artifact@v4
         with:
           name: papper-studio-${{ env.RELEASE_TAG }}-windows
@@ -65,19 +75,14 @@ jobs:
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          name: Papper Studio ${{ env.RELEASE_TAG }} — Windows
+          name: Papper Studio ${{ env.RELEASE_TAG }} — Windows Portable
           body: |
             ## Papper Studio ${{ env.RELEASE_TAG }}
 
-            Windows x64 desktop build.
+            **Windows x64 Portable EXE** — runs without installation.
 
-            - **Setup.exe** — interactive per-user installer with Start Menu and optional desktop shortcuts.
-            - **Portable.exe** — single-file build that runs without installation.
-            - **Web ZIP/TAR.GZ** — browser build.
+            The executable is unsigned. Windows SmartScreen may show a first-run warning for a new unsigned application.
 
-            The Windows executables are currently unsigned. Windows SmartScreen may show a first-run warning.
-            Microphone recording is available after clicking Start recording and granting microphone permission in Windows.
-            
             This is an Early Access DAW foundation. Some editing and audio-engine features are still in development.
           generate_release_notes: true
           draft: false
