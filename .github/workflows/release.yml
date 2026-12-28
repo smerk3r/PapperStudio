@@ -2,9 +2,7 @@ name: Release Papper Studio
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "docs/RELEASE.md"
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -36,25 +34,15 @@ jobs:
       - name: Package web build
         shell: bash
         run: |
-          VERSION="${{ github.event_name == 'workflow_dispatch' && inputs.tag || 'v0.1.1' }}"
+          VERSION="${{ inputs.tag || github.ref_name }}"
           zip -r "PapperStudio-${VERSION}-web.zip" dist/
           tar -czf "PapperStudio-${VERSION}-web.tar.gz" dist/
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || 'v0.1.1' }}
+          tag_name: ${{ inputs.tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: Papper Studio ${{ github.event_name == 'workflow_dispatch' && inputs.tag || 'v0.1.1' }} (Early Access)
-          body: |
-            ## Papper Studio 0.1.1 — Early Access
-
-            This is the first packaged web build of Papper Studio.
-
-            **Included:** step sequencer, Piano Roll sketch editor, Playlist sketch view, microphone recording, JSON project import/export, and sequencer WAV export.
-
-            **Known limits:** the Playlist and Piano Roll are still basic editors, the mixer is not yet a full independent-bus mixer, reverb is a placeholder, and WAV export does not include recorded microphone takes or the full live effects chain.
-
-            Download the ZIP archive, extract it, and serve the `dist` folder from a local web server or static host. Microphone access requires HTTPS or localhost.
+          name: Papper Studio ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
           draft: false
           prerelease: true
