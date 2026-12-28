@@ -1,0 +1,51 @@
+name: Release Papper Studio
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.1.1"
+        required: true
+        default: "v0.1.1"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+      - name: Build production app
+        run: npm run build
+      - name: Package web build
+        shell: bash
+        run: |
+          VERSION="${{ inputs.tag || github.ref_name }}"
+          zip -r "PapperStudio-${VERSION}-web.zip" dist/
+          tar -czf "PapperStudio-${VERSION}-web.tar.gz" dist/
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Papper Studio ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: true
+          files: |
+            PapperStudio-*-web.zip
+            PapperStudio-*-web.tar.gz
