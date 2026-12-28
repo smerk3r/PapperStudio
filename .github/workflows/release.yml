@@ -2,20 +2,31 @@ name: Release Papper Studio
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - "package.json"
+      - "electron/**"
+      - "build/**"
+      - "src/**"
+      - "index.html"
+      - "vite.config.js"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v0.1.1"
+        description: "Release tag, for example v0.1.2"
         required: true
-        default: "v0.1.1"
+        default: "v0.1.2"
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v0.1.2' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -29,19 +40,21 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run tests
         run: npm test
-      - name: Build production app
+      - name: Build web app
         run: npm run build
+      - name: Package Windows applications
+        run: npm run package:win
       - name: Package web build
-        shell: bash
+        shell: pwsh
         run: |
-          VERSION="${{ inputs.tag || github.ref_name }}"
-          zip -r "PapperStudio-${VERSION}-web.zip" dist/
-          tar -czf "PapperStudio-${VERSION}-web.tar.gz" dist/
-      - name: Upload release archives as workflow artifacts
+          Compress-Archive -Path dist\* -DestinationPath "PapperStudio-$env:RELEASE_TAG-web.zip" -Force
+          tar -czf "PapperStudio-$env:RELEASE_TAG-web.tar.gz" -C dist .
+      - name: Upload Windows executables and web archives
         uses: actions/upload-artifact@v4
         with:
-          name: papper-studio-${{ inputs.tag || github.ref_name }}-release
+          name: papper-studio-${{ env.RELEASE_TAG }}-windows
           path: |
+            release/*.exe
             PapperStudio-*-web.zip
             PapperStudio-*-web.tar.gz
           if-no-files-found: error
@@ -50,12 +63,27 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
-          tag_name: ${{ inputs.tag || github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          name: Papper Studio ${{ inputs.tag || github.ref_name }}
+          name: Papper Studio ${{ env.RELEASE_TAG }} — Windows
+          body: |
+            ## Papper Studio ${{ env.RELEASE_TAG }}
+
+            Windows x64 desktop build.
+
+            - **Setup.exe** — interactive per-user installer with Start Menu and optional desktop shortcuts.
+            - **Portable.exe** — single-file build that runs without installation.
+            - **Web ZIP/TAR.GZ** — browser build.
+
+            The Windows executables are currently unsigned. Windows SmartScreen may show a first-run warning.
+            Microphone recording is available after clicking Start recording and granting microphone permission in Windows.
+            
+            This is an Early Access DAW foundation. Some editing and audio-engine features are still in development.
           generate_release_notes: true
           draft: false
           prerelease: true
+          overwrite_files: true
           files: |
+            release/*.exe
             PapperStudio-*-web.zip
             PapperStudio-*-web.tar.gz

@@ -1,16 +1,61 @@
 {
   "name": "papper-studio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
+  "description": "Papper Studio — creative audio workspace",
+  "author": "smerk3r",
+  "license": "MIT",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
+    "start": "npm run build && electron .",
+    "package:win": "electron-builder --win nsis portable --x64",
     "test": "node --test",
     "check": "npm test && npm run build"
   },
   "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.1",
     "vite": "^6.4.1"
+  },
+  "build": {
+    "appId": "com.smerk3r.papperstudio",
+    "productName": "Papper Studio",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Papper Studio",
+      "deleteAppDataOnUninstall": false
+    }
   }
 }

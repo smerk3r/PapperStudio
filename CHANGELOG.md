@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — Windows desktop Early Access
+
+- Added an Electron desktop shell for Windows.
+- Added per-user NSIS installer and portable executable targets.
+- Added a Windows app icon and desktop packaging documentation.
+- Added audio-only microphone permission handling for the desktop app.
+- Extended release automation to build and attach Windows EXE files.
+- Added WAV export header and duration tests.
+
 ## 0.1.1 — Release preparation
 
 - Fixed a JavaScript syntax issue in project import/export code that prevented the production build.
